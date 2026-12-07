@@ -219,11 +219,11 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
             </svg>
             <span id="toast-message">Copied!</span>
-        </div>
-    </div>
-
-    <!-- Background Music Player (Loads music.mp3 from the same GitHub directory) -->
-    <audio id="bg-music" src="./music.mp3" loop preload="auto"></audio>
+    <!-- Background Music Player (Loads Music.mp3 from the same GitHub directory) -->
+    <audio id="bg-music" loop preload="auto" playsinline>
+        <source src="./Music.mp3" type="audio/mpeg">
+        <source src="./music.mp3" type="audio/mpeg">
+    </audio>
 
     <!-- Floating Background Music Toggle -->
     <button type="button" id="music-toggle-btn" aria-label="Toggle background music" title="Play background music"
@@ -1571,7 +1571,7 @@
                             if (showFeedback) showToast('Playing background music');
                         }).catch(() => {
                             updateMusicIcons(false);
-                            if (showFeedback) showToast('Tap again to play music.mp3');
+                            if (showFeedback) showToast('Tap again to play music');
                         });
                     } else {
                         updateMusicIcons(true);
