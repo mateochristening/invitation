@@ -223,10 +223,7 @@
     </div>
 
     <!-- Background Music Player (Loads Music.mp3 from the same GitHub directory) -->
-    <audio id="bg-music" loop preload="auto" playsinline>
-        <source src="./Music.mp3" type="audio/mpeg">
-        <source src="./music.mp3" type="audio/mpeg">
-    </audio>
+    <audio id="bg-music" src="Music.mp3" loop preload="auto" playsinline></audio>
 
     <!-- Floating Background Music Toggle -->
     <button type="button" id="music-toggle-btn" aria-label="Toggle background music" title="Play background music"
@@ -1538,47 +1535,62 @@
                         renderWishes(updatedWishes);
                     }
 
-                    // Send to Google Sheets asynchronously in the background (zero UI wait)
+                    // Send RSVP asynchronously to Google Sheet in the background (zero delay)
                     sendRsvpToSheet(rsvpPayload);
 
-                    // Instantly display locked confirmation message
+                    // Immediately show confirmation state & toast
                     showRsvpConfirmation(rsvpPayload);
-                    showToast('RSVP recorded! Thank you.');
+                    showToast('Thank you! Your RSVP has been recorded.');
                 });
             }
 
-            // 8. Background Music Player (Plays ./music.mp3 from GitHub directory)
+            // 8. Background Music Player (Plays Music.mp3 from GitHub directory with automatic fallback)
             const bgMusic = document.getElementById('bg-music');
             const musicBtn = document.getElementById('music-toggle-btn');
             const iconMusicOff = document.getElementById('icon-music-off');
             const iconMusicOn = document.getElementById('icon-music-on');
-            let isPlaying = false;
-
-            if (bgMusic) {
-                bgMusic.volume = 0.55;
-            }
+            let triedLowercaseFallback = false;
 
             function updateMusicIcons(playing) {
-                isPlaying = playing;
                 if (iconMusicOff) iconMusicOff.classList.toggle('hidden', playing);
                 if (iconMusicOn) iconMusicOn.classList.toggle('hidden', !playing);
             }
 
+            if (bgMusic) {
+                bgMusic.volume = 0.7;
+
+                // Keep button icon synced with actual audio playback state
+                bgMusic.addEventListener('play', () => updateMusicIcons(true));
+                bgMusic.addEventListener('pause', () => updateMusicIcons(false));
+                bgMusic.addEventListener('ended', () => updateMusicIcons(false));
+
+                // If Music.mp3 fails to load (e.g., case mismatch), try lowercase music.mp3 once
+                bgMusic.addEventListener('error', () => {
+                    if (!triedLowercaseFallback) {
+                        triedLowercaseFallback = true;
+                        bgMusic.src = 'music.mp3';
+                        bgMusic.load();
+                    }
+                });
+            }
+
             function startMusic(showFeedback) {
-                if (!bgMusic || isPlaying) return;
+                if (!bgMusic) return;
                 try {
+                    bgMusic.muted = false;
                     const playPromise = bgMusic.play();
                     if (playPromise && typeof playPromise.then === 'function') {
                         playPromise.then(() => {
                             updateMusicIcons(true);
                             if (showFeedback) showToast('Playing background music');
-                        }).catch(() => {
+                        }).catch((err) => {
                             updateMusicIcons(false);
-                            if (showFeedback) showToast('Tap again to play music');
+                            if (err && err.name === 'NotSupportedError') {
+                                showToast('Could not load Music.mp3 — check the audio file.');
+                            } else if (showFeedback) {
+                                showToast('Tap the music icon at top-right to play.');
+                            }
                         });
-                    } else {
-                        updateMusicIcons(true);
-                        if (showFeedback) showToast('Playing background music');
                     }
                 } catch (err) {
                     updateMusicIcons(false);
@@ -1599,7 +1611,7 @@
 
             if (musicBtn) {
                 musicBtn.addEventListener('click', () => {
-                    if (isPlaying) {
+                    if (bgMusic && !bgMusic.paused) {
                         stopMusic(true);
                     } else {
                         startMusic(true);
