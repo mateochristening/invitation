@@ -222,8 +222,11 @@
         </div>
     </div>
 
-    <!-- Floating Soft Lullaby Music Toggle (Web Audio Music Box — No External URLs) -->
-    <button type="button" id="music-toggle-btn" aria-label="Toggle gentle lullaby music" title="Play gentle lullaby"
+    <!-- Background Music Player (Loads music.mp3 from the same GitHub directory) -->
+    <audio id="bg-music" src="./music.mp3" loop preload="auto"></audio>
+
+    <!-- Floating Background Music Toggle -->
+    <button type="button" id="music-toggle-btn" aria-label="Toggle background music" title="Play background music"
         class="fixed top-4 right-4 z-40 w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border border-pastel-200 shadow-md flex items-center justify-center text-pastel-500 hover:bg-pastel-50 active:scale-95 transition">
         <!-- Muted Icon (Default) -->
         <svg id="icon-music-off" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -489,18 +492,6 @@
                                         <p class="text-[11px] text-neutralwarm-500">David Jess F. Asauro</p>
                                     </div>
                                     <button type="button" data-copy="09354657854" data-copy-label="GCash number copied!"
-                                        class="copy-btn px-3 py-1.5 rounded-full bg-pastel-100 hover:bg-pastel-200 text-pastel-600 font-display font-semibold text-xs transition shrink-0">
-                                        Copy
-                                    </button>
-                                </div>
-                                <!-- Maya Row -->
-                                <div class="flex items-center justify-between gap-2 bg-white rounded-xl px-3.5 py-2.5 border border-pastel-100">
-                                    <div>
-                                        <p class="text-[11px] font-bold text-pastel-600 uppercase">Maya</p>
-                                        <p class="text-xs font-bold text-neutralwarm-800">0918 765 4321</p>
-                                        <p class="text-[11px] text-neutralwarm-500">David</p>
-                                    </div>
-                                    <button type="button" data-copy="09187654321" data-copy-label="Maya number copied!"
                                         class="copy-btn px-3 py-1.5 rounded-full bg-pastel-100 hover:bg-pastel-200 text-pastel-600 font-display font-semibold text-xs transition shrink-0">
                                         Copy
                                     </button>
@@ -1553,84 +1544,62 @@
                 });
             }
 
-            // 8. Gentle Web Audio Music Box Lullaby (No External Audio URLs)
+            // 8. Background Music Player (Plays ./music.mp3 from GitHub directory)
+            const bgMusic = document.getElementById('bg-music');
             const musicBtn = document.getElementById('music-toggle-btn');
             const iconMusicOff = document.getElementById('icon-music-off');
             const iconMusicOn = document.getElementById('icon-music-on');
-            let audioCtx = null;
-            let lullabyTimer = null;
             let isPlaying = false;
-            let noteStep = 0;
 
-            // Soft music-box lullaby notes (C major pentatonic)
-            const lullabyNotes = [
-                523.25, 659.25, 783.99, 659.25,
-                587.33, 659.25, 523.25, 0,
-                523.25, 659.25, 783.99, 880.00,
-                783.99, 659.25, 587.33, 0
-            ];
+            if (bgMusic) {
+                bgMusic.volume = 0.55;
+            }
 
-            function playMusicBoxNote(freq) {
-                if (!audioCtx || !freq) return;
+            function updateMusicIcons(playing) {
+                isPlaying = playing;
+                if (iconMusicOff) iconMusicOff.classList.toggle('hidden', playing);
+                if (iconMusicOn) iconMusicOn.classList.toggle('hidden', !playing);
+            }
+
+            function startMusic(showFeedback) {
+                if (!bgMusic || isPlaying) return;
                 try {
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, now);
-
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 1.2);
+                    const playPromise = bgMusic.play();
+                    if (playPromise && typeof playPromise.then === 'function') {
+                        playPromise.then(() => {
+                            updateMusicIcons(true);
+                            if (showFeedback) showToast('Playing background music');
+                        }).catch(() => {
+                            updateMusicIcons(false);
+                            if (showFeedback) showToast('Tap again to play music.mp3');
+                        });
+                    } else {
+                        updateMusicIcons(true);
+                        if (showFeedback) showToast('Playing background music');
+                    }
                 } catch (err) {
-                    // Ignore audio context errors on restricted devices
+                    updateMusicIcons(false);
                 }
             }
 
-            function startMusic() {
-                if (isPlaying) return;
-                try {
-                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioContextClass) return;
-                    if (!audioCtx) audioCtx = new AudioContextClass();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-
-                    isPlaying = true;
-                    if (iconMusicOff) iconMusicOff.classList.add('hidden');
-                    if (iconMusicOn) iconMusicOn.classList.remove('hidden');
-
-                    playMusicBoxNote(lullabyNotes[noteStep % lullabyNotes.length]);
-                    noteStep++;
-                    lullabyTimer = setInterval(() => {
-                        playMusicBoxNote(lullabyNotes[noteStep % lullabyNotes.length]);
-                        noteStep++;
-                    }, 680);
-                } catch (err) {
-                    isPlaying = false;
+            function stopMusic(showFeedback) {
+                if (bgMusic) {
+                    try {
+                        bgMusic.pause();
+                    } catch (err) {
+                        // Ignore pause errors
+                    }
                 }
-            }
-
-            function stopMusic() {
-                isPlaying = false;
-                clearInterval(lullabyTimer);
-                lullabyTimer = null;
-                if (iconMusicOn) iconMusicOn.classList.add('hidden');
-                if (iconMusicOff) iconMusicOff.classList.remove('hidden');
+                updateMusicIcons(false);
+                if (showFeedback) showToast('Music paused');
             }
 
             if (musicBtn) {
                 musicBtn.addEventListener('click', () => {
                     if (isPlaying) {
-                        stopMusic();
-                        showToast('Music paused');
+                        stopMusic(true);
                     } else {
-                        startMusic();
-                        showToast('Playing gentle lullaby');
+                        startMusic(true);
                     }
                 });
             }
