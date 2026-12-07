@@ -8,15 +8,19 @@
 
     <!-- Open Graph / Messenger & Facebook Link Preview Meta Tags -->
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mateochristening.github.io/invitation/">
+    <meta property="og:site_name" content="Mateo David's Christening">
     <meta property="og:title" content="Mateo David — Christening Invitation">
     <meta property="og:description" content="Join David & April as we celebrate the Holy Baptism of baby Mateo David on Saturday, December 19, 2026 at 9:00 AM in Odiongan, Romblon.">
-    <!-- Tip: For best Messenger/Facebook link previews, replace "hero.jpg" with your full GitHub Pages image URL (e.g. https://yourusername.github.io/hero.jpg) -->
-    <meta property="og:image" content="hero.jpg">
+    <meta property="og:image" content="https://mateochristening.github.io/invitation/hero.jpg">
+    <meta property="og:image:secure_url" content="https://mateochristening.github.io/invitation/hero.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="900">
     <meta property="og:image:alt" content="Mateo David Christening Invitation">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Mateo David — Christening Invitation">
     <meta name="twitter:description" content="Saturday, December 19, 2026 • 9:00 AM • Odiongan, Romblon">
-    <meta name="twitter:image" content="hero.jpg">
+    <meta name="twitter:image" content="https://mateochristening.github.io/invitation/hero.jpg">
 
     <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -111,39 +115,107 @@
 
         /* Animated Envelope Cover */
         .envelope-scene {
-            perspective: 1100px;
+            perspective: 1200px;
         }
+        @keyframes envelopeFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+        @keyframes envelopeShadow {
+            0%, 100% { transform: scaleX(1); opacity: 0.35; }
+            50% { transform: scaleX(0.88); opacity: 0.2; }
+        }
+        @keyframes cloudDriftLeft {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            50% { transform: translateX(14px) translateY(-4px); }
+        }
+        @keyframes cloudDriftRight {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            50% { transform: translateX(-14px) translateY(4px); }
+        }
+        @keyframes sealHalo {
+            0% { transform: scale(0.95); opacity: 0.65; }
+            70% { transform: scale(1.38); opacity: 0; }
+            100% { transform: scale(1.38); opacity: 0; }
+        }
+        @keyframes btnShimmer {
+            0% { transform: translateX(-140%) skewX(-18deg); }
+            45%, 100% { transform: translateX(260%) skewX(-18deg); }
+        }
+        @keyframes sparkleBurst {
+            0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(45deg); opacity: 0; }
+        }
+
+        .envelope-float-wrap {
+            animation: envelopeFloat 4.2s ease-in-out infinite;
+            transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .envelope-open .envelope-float-wrap {
+            animation: none;
+            transform: translateY(10px) scale(1.02);
+        }
+        .envelope-ground-shadow {
+            animation: envelopeShadow 4.2s ease-in-out infinite;
+            transition: opacity 400ms ease;
+        }
+        .envelope-open .envelope-ground-shadow {
+            animation: none;
+            opacity: 0.14;
+        }
+        .cloud-drift-left {
+            animation: cloudDriftLeft 8.5s ease-in-out infinite;
+        }
+        .cloud-drift-right {
+            animation: cloudDriftRight 9.5s ease-in-out infinite;
+        }
+        .seal-halo-ring {
+            animation: sealHalo 2.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+        }
+        .btn-shimmer-bar {
+            animation: btnShimmer 3.2s ease-in-out infinite;
+        }
+
         .envelope-flap {
             transform-origin: top center;
-            transition: transform 620ms cubic-bezier(0.4, 0, 0.2, 1), z-index 0ms linear 260ms;
-            filter: drop-shadow(0 6px 8px rgba(65, 126, 184, 0.16));
+            transition: transform 680ms cubic-bezier(0.4, 0, 0.2, 1) 120ms, z-index 0ms linear 320ms, filter 450ms ease 120ms;
+            filter: drop-shadow(0 8px 10px rgba(65, 126, 184, 0.18));
         }
         .envelope-card {
             opacity: 0;
-            transform: translateY(18px) scale(0.95);
-            transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1) 240ms, opacity 260ms ease 220ms;
+            transform: translateY(20px) scale(0.94);
+            transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1) 340ms, opacity 280ms ease 310ms;
+        }
+        .envelope-seal {
+            transition: opacity 240ms ease, transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
         }
         .envelope-open .envelope-flap {
-            transform: rotateX(172deg);
+            transform: rotateX(174deg);
             z-index: 5;
-            filter: drop-shadow(0 -2px 4px rgba(65, 126, 184, 0.1));
+            filter: drop-shadow(0 -2px 5px rgba(65, 126, 184, 0.12));
         }
         .envelope-open .envelope-card {
             opacity: 1;
-            transform: translateY(-64px) scale(1);
+            transform: translateY(-76px) scale(1.03);
         }
         .envelope-open .envelope-seal {
             opacity: 0;
-            transform: translate(-50%, -50%) scale(0.65);
+            transform: translate(-50%, -50%) scale(1.22);
         }
-        .envelope-seal {
-            transition: opacity 240ms ease, transform 240ms ease;
+        .seal-sparkle {
+            opacity: 0;
+        }
+        .envelope-open .seal-sparkle {
+            animation: sparkleBurst 650ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .animate-float-slow, .animate-twinkle { animation: none; }
+            .animate-float-slow, .animate-twinkle, .envelope-float-wrap, .envelope-ground-shadow,
+            .cloud-drift-left, .cloud-drift-right, .seal-halo-ring, .btn-shimmer-bar, .seal-sparkle {
+                animation: none;
+            }
             .reveal-card { opacity: 1; transform: none; transition: none; }
-            .envelope-flap, .envelope-card, .envelope-seal { transition: none; }
+            .envelope-flap, .envelope-card, .envelope-seal, .envelope-float-wrap { transition: none; }
         }
     </style>
 </head>
@@ -153,75 +225,178 @@
     <!-- 0. ANIMATED ENVELOPE "TAP TO OPEN" COVER                                  -->
     <!-- ========================================================================= -->
     <div id="envelope-cover" role="dialog" aria-modal="true" aria-label="Open Mateo David's Christening Invitation"
-        class="fixed inset-0 z-50 bg-pastel-100 bg-gradient-to-b from-pastel-100 via-neutralwarm-50 to-pastel-200 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-700">
+        class="fixed inset-0 z-50 bg-pastel-100 bg-gradient-to-b from-pastel-100 via-neutralwarm-50 to-pastel-200 flex flex-col items-center justify-center px-6 text-center transition-all duration-700 overflow-hidden">
+        <!-- Soft Radial Storybook Glow (100% opaque backdrop underneath) -->
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(255,255,255,0.85)_0%,rgba(228,241,252,0)_65%)]" aria-hidden="true"></div>
+
+        <!-- Dreamy Drifting Pastel Clouds -->
+        <svg class="cloud-drift-left pointer-events-none absolute top-10 -left-10 w-44 text-white/80 drop-shadow-2xs" viewBox="0 0 180 72" fill="currentColor" aria-hidden="true">
+            <path d="M32 62h116a20 20 0 003-39.8A32 32 0 0090 14a25 25 0 00-44 13A18 18 0 0032 62z" />
+        </svg>
+        <svg class="cloud-drift-right pointer-events-none absolute top-24 -right-12 w-40 text-white/70" viewBox="0 0 180 72" fill="currentColor" aria-hidden="true">
+            <path d="M32 62h116a20 20 0 003-39.8A32 32 0 0090 14a25 25 0 00-44 13A18 18 0 0032 62z" />
+        </svg>
+        <svg class="cloud-drift-right pointer-events-none absolute bottom-12 -left-12 w-48 text-white/65" viewBox="0 0 180 72" fill="currentColor" aria-hidden="true">
+            <path d="M32 62h116a20 20 0 003-39.8A32 32 0 0090 14a25 25 0 00-44 13A18 18 0 0032 62z" />
+        </svg>
+        <svg class="cloud-drift-left pointer-events-none absolute bottom-6 -right-10 w-44 text-white/75" viewBox="0 0 180 72" fill="currentColor" aria-hidden="true">
+            <path d="M32 62h116a20 20 0 003-39.8A32 32 0 0090 14a25 25 0 00-44 13A18 18 0 0032 62z" />
+        </svg>
+
         <!-- Soft Decorative Sparkles -->
-        <svg class="animate-twinkle pointer-events-none absolute top-14 left-10 w-5 h-5 text-pastel-400/70" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg class="animate-twinkle pointer-events-none absolute top-16 left-12 w-4 h-4 text-pastel-400/80" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" />
         </svg>
-        <svg class="animate-twinkle pointer-events-none absolute bottom-20 right-10 w-5 h-5 text-neutralwarm-400/70" style="animation-delay: 1.2s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg class="animate-twinkle pointer-events-none absolute top-28 right-14 w-3.5 h-3.5 text-neutralwarm-400/75" style="animation-delay: 0.9s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" />
+        </svg>
+        <svg class="animate-twinkle pointer-events-none absolute bottom-24 right-12 w-4 h-4 text-pastel-400/70" style="animation-delay: 1.6s;" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" />
         </svg>
 
-        <p class="font-display text-xs uppercase tracking-[0.25em] text-neutralwarm-500 font-semibold mb-2">
-            You Are Cordially Invited
-        </p>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-pastel-500 mb-7">
-            Mateo David
-        </h2>
+        <!-- Refined Header with Crown Divider & Date Accent -->
+        <div class="relative z-10 flex flex-col items-center mb-6">
+            <div class="flex items-center gap-2.5 text-neutralwarm-400 mb-2" aria-hidden="true">
+                <span class="w-8 h-px bg-gradient-to-r from-transparent to-neutralwarm-300"></span>
+                <svg class="w-4 h-3.5 text-neutralwarm-400" viewBox="0 0 24 20" fill="currentColor">
+                    <path d="M2 15h20l-1.5-9-4.5 3.5L12 3 8 9.5 3.5 6 2 15zm1 2h18v1.5H3V17z" />
+                </svg>
+                <span class="w-8 h-px bg-gradient-to-l from-transparent to-neutralwarm-300"></span>
+            </div>
+            <p class="font-display text-[11px] uppercase tracking-[0.26em] text-neutralwarm-500 font-semibold">
+                You Are Cordially Invited
+            </p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-pastel-500 tracking-tight mt-1 drop-shadow-2xs">
+                Mateo David
+            </h2>
+            <p class="text-xs font-semibold tracking-[0.14em] uppercase text-neutralwarm-500/90 mt-1">
+                Holy Baptism &bull; December 19, 2026
+            </p>
+        </div>
 
         <!-- Interactive Pastel Envelope -->
-        <button type="button" id="open-envelope-btn" class="envelope-scene group relative w-full max-w-[320px] focus:outline-none cursor-pointer" aria-label="Tap to open invitation">
-            <div id="envelope-wrapper" class="relative w-full aspect-[4/3] mx-auto">
-                <!-- 1. Solid Opaque Envelope Back Base -->
-                <div class="absolute inset-0 z-0 rounded-2xl bg-pastel-300 shadow-xl shadow-pastel-400/35 border border-pastel-200"></div>
-
-                <!-- 2. Inner Invitation Card (Completely hidden when closed; glides out when opened) -->
-                <div class="envelope-card absolute inset-x-5 top-5 bottom-4 z-10 rounded-xl bg-white border-2 border-neutralwarm-200/90 shadow-md flex flex-col items-center justify-center px-4 text-center pointer-events-none">
-                    <div class="w-full h-full rounded-lg border border-dashed border-pastel-200 flex flex-col items-center justify-center px-3 py-2">
-                        <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-neutralwarm-400">Holy Baptism</span>
-                        <span class="font-display text-xl font-bold text-pastel-500 mt-0.5">Mateo David</span>
-                        <span class="text-[11px] font-semibold text-neutralwarm-500 mt-1">December 19, 2026</span>
+        <button type="button" id="open-envelope-btn" class="envelope-scene group relative z-10 w-full max-w-[330px] focus:outline-none cursor-pointer" aria-label="Tap to open invitation">
+            <div id="envelope-wrapper" class="relative w-full mx-auto">
+                <div class="envelope-float-wrap relative w-full aspect-[4/3]">
+                    <!-- 1. Solid Opaque Envelope Back Base with Pastel Striped Inner Liner (Revealed when opened) -->
+                    <div class="absolute inset-0 z-0 rounded-2xl pastel-stripes shadow-xl shadow-pastel-400/35 border border-pastel-200 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-pastel-300/40"></div>
                     </div>
-                </div>
 
-                <!-- 3. Solid Opaque Envelope Front Pocket (Overlapping folds prevent any hairline seams) -->
-                <svg class="absolute inset-0 z-20 w-full h-full pointer-events-none rounded-2xl overflow-hidden" viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true">
-                    <!-- Left Fold (overlaps center slightly to prevent subpixel gaps) -->
-                    <polygon points="0,0 166,134 0,240" fill="#CFE5F9" />
-                    <!-- Right Fold (overlaps center slightly to prevent subpixel gaps) -->
-                    <polygon points="320,0 154,134 320,240" fill="#C4DFF7" />
-                    <!-- Bottom Fold (sits cleanly over both side folds) -->
-                    <polygon points="0,240 160,114 320,240" fill="#E4F1FC" />
-                    <!-- Crisp Fold Seam Highlights -->
-                    <path d="M0,240 L160,114 L320,240" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.9" />
-                    <path d="M0,0 L160,130 L320,0" fill="none" stroke="#B5D8F6" stroke-width="1.2" stroke-opacity="0.7" />
-                </svg>
+                    <!-- 2. Inner Invitation Card (Completely hidden when closed; glides higher out of pocket on open) -->
+                    <div class="envelope-card absolute inset-x-4 top-4 bottom-4 z-[15] rounded-xl bg-white border-2 border-neutralwarm-200/90 shadow-lg flex flex-col items-center justify-center p-2.5 text-center pointer-events-none">
+                        <div class="w-full h-full rounded-lg border border-dashed border-pastel-300/80 bg-gradient-to-b from-pastel-50/60 to-white flex flex-col items-center justify-center px-3 py-2">
+                            <svg class="w-4 h-3.5 text-neutralwarm-400 mb-1" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+                                <path d="M2 15h20l-1.5-9-4.5 3.5L12 3 8 9.5 3.5 6 2 15zm1 2h18v1.5H3V17z" />
+                            </svg>
+                            <span class="text-[9px] font-bold uppercase tracking-[0.24em] text-neutralwarm-400">Holy Baptism</span>
+                            <span class="font-display text-xl font-bold text-pastel-500 mt-0.5 leading-tight">Mateo David</span>
+                            <span class="text-[11px] font-semibold text-neutralwarm-500 mt-1">December 19, 2026</span>
+                        </div>
+                    </div>
 
-                <!-- 4. Solid Opaque Top Flap (Overlaps pocket cleanly with 3D paper shadow) -->
-                <div class="envelope-flap absolute top-0 inset-x-0 h-[60%] z-30 pointer-events-none">
-                    <svg class="w-full h-full rounded-t-2xl overflow-hidden" viewBox="0 0 320 144" preserveAspectRatio="none" aria-hidden="true">
-                        <path d="M0,0 L320,0 L320,8 L169,136 Q160,143 151,136 L0,8 Z" fill="#B5D8F6" />
-                        <path d="M0,8 L151,136 Q160,143 169,136 L320,8" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.8" />
+                    <!-- 3. Solid Opaque Envelope Front Pocket with Soft Paper Gradients & Crease Shadows -->
+                    <svg class="absolute inset-0 z-20 w-full h-full pointer-events-none rounded-2xl overflow-hidden" viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="envLeft" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#D4E8FA" />
+                                <stop offset="100%" stop-color="#BDDDF7" />
+                            </linearGradient>
+                            <linearGradient id="envRight" x1="1" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#CCE3F8" />
+                                <stop offset="100%" stop-color="#B4D7F5" />
+                            </linearGradient>
+                            <linearGradient id="envBottom" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#ECF5FD" />
+                                <stop offset="100%" stop-color="#D6E9FA" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Left Fold -->
+                        <polygon points="0,0 166,134 0,240" fill="url(#envLeft)" />
+                        <!-- Right Fold -->
+                        <polygon points="320,0 154,134 320,240" fill="url(#envRight)" />
+                        <!-- Soft Crease Shadow under Bottom Fold -->
+                        <path d="M0,240 L160,111 L320,240" fill="none" stroke="#8FBFE8" stroke-width="4" stroke-opacity="0.28" />
+                        <!-- Bottom Fold (sits cleanly over both side folds) -->
+                        <polygon points="0,240 160,114 320,240" fill="url(#envBottom)" />
+                        <!-- Crisp Fold Seam Highlights -->
+                        <path d="M0,240 L160,114 L320,240" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.92" />
+                        <path d="M0,0 L160,130 L320,0" fill="none" stroke="#A6CEF2" stroke-width="1.2" stroke-opacity="0.65" />
                     </svg>
-                </div>
 
-                <!-- 5. Embossed Royal Crown Wax Seal -->
-                <div class="envelope-seal absolute top-[57%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-16 h-16 rounded-full bg-gradient-to-br from-neutralwarm-200 via-neutralwarm-300 to-neutralwarm-400 border-2 border-white shadow-lg flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <div class="w-12 h-12 rounded-full border border-white/55 flex flex-col items-center justify-center">
-                        <svg class="w-5 h-4 text-white drop-shadow-xs -mb-0.5" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
-                            <path d="M2 15h20l-1.5-9-4.5 3.5L12 3 8 9.5 3.5 6 2 15zm1 2h18v1.5H3V17z" />
+                    <!-- 4. Solid Opaque Top Flap with Soft Paper Gradient & Gentle Curved Tip -->
+                    <div class="envelope-flap absolute top-0 inset-x-0 h-[61%] z-30 pointer-events-none">
+                        <svg class="w-full h-full rounded-t-2xl overflow-hidden" viewBox="0 0 320 146" preserveAspectRatio="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="envFlap" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#C2E0F9" />
+                                    <stop offset="100%" stop-color="#A8D1F4" />
+                                </linearGradient>
+                            </defs>
+                            <path d="M0,0 L320,0 L320,8 L172,135 Q160,145 148,135 L0,8 Z" fill="url(#envFlap)" />
+                            <path d="M0,8 L148,135 Q160,145 172,135 L320,8" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.85" />
                         </svg>
-                        <span class="font-display text-[10px] font-bold tracking-wider text-white leading-none">M &bull; D</span>
+                    </div>
+
+                    <!-- 5. Sparkle Burst Micro-Particles (Triggered when wax seal pops) -->
+                    <div class="pointer-events-none absolute top-[57%] left-1/2 z-40 w-0 h-0" aria-hidden="true">
+                        <span class="seal-sparkle absolute w-2.5 h-2.5 rounded-full bg-pastel-400" style="--tx: -52px; --ty: -36px;"></span>
+                        <span class="seal-sparkle absolute w-2 h-2 rounded-full bg-neutralwarm-300" style="--tx: 54px; --ty: -32px;"></span>
+                        <span class="seal-sparkle absolute w-2.5 h-2.5 rounded-full bg-white shadow-xs" style="--tx: 0px; --ty: -58px;"></span>
+                        <span class="seal-sparkle absolute w-2 h-2 rounded-full bg-pastel-300" style="--tx: -60px; --ty: 14px;"></span>
+                        <span class="seal-sparkle absolute w-2.5 h-2.5 rounded-full bg-neutralwarm-400" style="--tx: 60px; --ty: 16px;"></span>
+                        <span class="seal-sparkle absolute w-2 h-2 rounded-full bg-pastel-500" style="--tx: -34px; --ty: 48px;"></span>
+                        <span class="seal-sparkle absolute w-2 h-2 rounded-full bg-white" style="--tx: 36px; --ty: 46px;"></span>
+                    </div>
+
+                    <!-- 6. Sculpted Pressed Wax Seal with Pulsing Halo Ring -->
+                    <div class="envelope-seal absolute top-[57%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-[4.25rem] h-[4.25rem] flex items-center justify-center group-hover:scale-105 transition-transform">
+                        <!-- Gentle Pulsing Halo -->
+                        <span class="seal-halo-ring absolute inset-0 rounded-full border-2 border-neutralwarm-300/80 pointer-events-none" aria-hidden="true"></span>
+                        <!-- Sculpted Wax-Drip Rim SVG -->
+                        <svg class="absolute inset-0 w-full h-full drop-shadow-md" viewBox="0 0 80 80" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="waxGold" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#EFE6D8" />
+                                    <stop offset="45%" stop-color="#D7C3AA" />
+                                    <stop offset="100%" stop-color="#B69D7F" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Organic pressed wax silhouette -->
+                            <path d="M40 4 C47 4, 51 8, 57 9 C63 10, 69 14, 71 21 C73 27, 76 33, 76 40 C76 47, 72 52, 71 58 C70 64, 64 70, 58 72 C52 74, 46 76, 40 76 C33 76, 28 73, 22 71 C16 69, 10 64, 9 57 C8 51, 4 46, 4 40 C4 33, 8 28, 9 22 C10 16, 16 10, 22 9 C28 8, 33 4, 40 4 Z"
+                                fill="url(#waxGold)" stroke="#FFFFFF" stroke-width="2" />
+                            <circle cx="40" cy="40" r="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.3" />
+                        </svg>
+                        <!-- Embossed Crown & Monogram -->
+                        <div class="relative z-10 flex flex-col items-center justify-center">
+                            <svg class="w-5 h-4 text-white drop-shadow-xs -mb-0.5" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+                                <path d="M2 15h20l-1.5-9-4.5 3.5L12 3 8 9.5 3.5 6 2 15zm1 2h18v1.5H3V17z" />
+                            </svg>
+                            <span class="font-display text-[10px] font-bold tracking-wider text-white leading-none drop-shadow-2xs">M &bull; D</span>
+                        </div>
                     </div>
                 </div>
+
+                <!-- Synchronized Ground Shadow under Floating Envelope -->
+                <div class="envelope-ground-shadow mx-auto mt-3 w-4/5 h-3.5 rounded-full bg-pastel-400/50 blur-md pointer-events-none" aria-hidden="true"></div>
             </div>
 
-            <div class="mt-7 inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-pastel-500 group-hover:bg-pastel-600 text-white font-display font-semibold text-sm shadow-md transition">
-                <span>Tap to Open Invitation</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            <!-- Shimmering Call-to-Action Pill -->
+            <div class="relative overflow-hidden mt-5 inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-pastel-500 to-pastel-400 group-hover:from-pastel-600 group-hover:to-pastel-500 text-white font-display font-semibold text-sm shadow-lg shadow-pastel-400/40 transition">
+                <span class="btn-shimmer-bar pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-transparent via-white/35 to-transparent" aria-hidden="true"></span>
+                <span class="relative z-10">Tap to Open Invitation</span>
+                <svg class="relative z-10 w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
             </div>
+            <p class="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-neutralwarm-500">
+                <svg class="w-3.5 h-3.5 text-pastel-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 18V5l12-2v13" />
+                    <circle cx="6" cy="18" r="3" />
+                    <circle cx="18" cy="16" r="3" />
+                </svg>
+                <span>Tap to open with music</span>
+            </p>
         </button>
     </div>
 
@@ -1547,13 +1722,13 @@
 
                 setTimeout(() => {
                     if (envelopeCover) {
-                        envelopeCover.classList.add('opacity-0', 'pointer-events-none');
+                        envelopeCover.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
                     }
                     document.body.classList.remove('overflow-hidden');
                     setTimeout(() => {
                         if (envelopeCover) envelopeCover.classList.add('hidden');
                     }, 700);
-                }, 950);
+                }, 1150);
             }
 
             if (openEnvelopeBtn) {
