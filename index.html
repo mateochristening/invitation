@@ -610,7 +610,7 @@
                     <h3 class="font-display text-base font-bold text-neutralwarm-800">Fetalver's Residence</h3>
                     <p class="text-xs text-neutralwarm-600 mt-0.5">Brgy. Rizal, Odiongan, Romblon</p>
                     <div class="mt-3 flex items-center justify-center gap-2">
-                        <a href="https://www.google.com/maps/search/?api=1&query=Brgy+Rizal+Odiongan+Romblon" target="_blank" rel="noopener noreferrer"
+                        <a href="https://www.google.com/maps/search/?api=1&query=12.401670,121.991940" target="_blank" rel="noopener noreferrer"
                             class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-pastel-400 hover:bg-pastel-500 text-white font-display font-semibold text-xs shadow-xs transition">
                             View Map
                         </a>
@@ -1415,8 +1415,16 @@
             const GOOGLE_SHEET_ID = '1XhbfwFll92RPvGx__XYvsWVxPK---WSG6chmh9F9Zj4';
             const GOOGLE_SHEET_GID = '0';
             const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-WPUtALDMNSRHvS64cG64erFNCNpkWdiOwdGSm72EJ3bvWLr8U-NPKCKFZbqbM0g/exec';
-            const WISHES_CACHE_KEY = 'mateo_david_rsvp_wishes_v1';
+            const LEGACY_WISHES_CACHE_KEY = 'mateo_david_rsvp_wishes_v1';
+            const SHEET_SNAPSHOT_KEY = 'mateo_david_sheet_wishes_v2';
             const RSVP_SUBMITTED_KEY = 'mateo_david_rsvp_submitted_v1';
+
+            // Purge legacy un-synced cache so deleted Google Sheet rows never linger locally
+            try {
+                localStorage.removeItem(LEGACY_WISHES_CACHE_KEY);
+            } catch (err) {
+                // Ignore storage restrictions
+            }
 
             const rsvpForm = document.getElementById('rsvp-form');
             const rsvpSuccess = document.getElementById('rsvp-success');
@@ -1426,6 +1434,7 @@
             const wishesCount = document.getElementById('wishes-count');
             const wishesScrollHint = document.getElementById('wishes-scroll-hint');
             let memorySubmittedRsvp = null;
+            let pendingWishes = [];
 
             function escapeHtml(str) {
                 return String(str || '')
@@ -1436,9 +1445,9 @@
                     .replace(/'/g, '&#39;');
             }
 
-            function loadCachedWishes() {
+            function loadSheetSnapshot() {
                 try {
-                    const raw = localStorage.getItem(WISHES_CACHE_KEY);
+                    const raw = localStorage.getItem(SHEET_SNAPSHOT_KEY);
                     const parsed = raw ? JSON.parse(raw) : [];
                     return Array.isArray(parsed) ? parsed : [];
                 } catch (err) {
@@ -1446,9 +1455,9 @@
                 }
             }
 
-            function saveCachedWishes(list) {
+            function saveSheetSnapshot(list) {
                 try {
-                    localStorage.setItem(WISHES_CACHE_KEY, JSON.stringify(list.slice(0, 60)));
+                    localStorage.setItem(SHEET_SNAPSHOT_KEY, JSON.stringify(list.slice(0, 100)));
                 } catch (err) {
                     // Ignore storage restrictions in private browsing
                 }
@@ -1511,22 +1520,36 @@
                 return card;
             }
 
-            let latestRemoteWishes = [];
+            let authoritativeWishes = loadSheetSnapshot();
             let lastRenderedSignature = null;
             let isFetchingWishes = false;
 
             function renderAllWishes(remoteWishes, options) {
                 const opts = options || {};
+                const now = Date.now();
+
                 if (Array.isArray(remoteWishes)) {
-                    latestRemoteWishes = remoteWishes;
+                    authoritativeWishes = remoteWishes;
+                    saveSheetSnapshot(remoteWishes);
+
+                    const remoteKeys = new Set(
+                        remoteWishes.map((w) => `${w.name.toLowerCase()}|${w.message.toLowerCase()}`)
+                    );
+                    // Drop pending wishes once confirmed in Google Sheet or after 25s grace window
+                    pendingWishes = pendingWishes.filter((p) => {
+                        const key = `${p.name.toLowerCase()}|${p.message.toLowerCase()}`;
+                        return !remoteKeys.has(key) && (now - p.createdAt) < 25000;
+                    });
+                } else {
+                    pendingWishes = pendingWishes.filter((p) => (now - p.createdAt) < 25000);
                 }
+
                 if (!wishesList) return;
 
-                const cached = loadCachedWishes();
                 const seen = new Set();
                 const merged = [];
 
-                [...cached, ...latestRemoteWishes].forEach((entry) => {
+                [...pendingWishes, ...authoritativeWishes].forEach((entry) => {
                     if (!entry) return;
                     const name = String(entry.name || '').trim();
                     const message = String(entry.message || '').trim();
@@ -1596,12 +1619,17 @@
                     const data = await response.json();
                     if (Array.isArray(data)) {
                         const normalized = data
-                            .filter((row) => row && String(row.message || '').trim())
+                            .filter((row) => row && String(row.name || '').trim() && String(row.message || '').trim())
+                            .map((row) => ({
+                                name: String(row.name || '').trim(),
+                                attendance: String(row.attendance || 'attending').trim(),
+                                message: String(row.message || '').trim()
+                            }))
                             .reverse();
                         renderAllWishes(normalized, { preserveScroll: Boolean(isBackgroundPoll) });
                     }
                 } catch (err) {
-                    // Fallback gracefully to cached wishes if offline or CORS restricted
+                    // Fallback gracefully to last synced snapshot if offline
                 } finally {
                     isFetchingWishes = false;
                 }
@@ -1627,7 +1655,7 @@
                 lockRsvpFormWithSubmission(existingSubmission);
             }
 
-            renderAllWishes([]);
+            renderAllWishes(null);
             fetchSheetWishes(false);
 
             // Lightweight real-time sync every 15 seconds (pauses when tab is hidden)
@@ -1689,11 +1717,12 @@
                     };
 
                     if (message) {
-                        const updatedCache = [
-                            { name, attendance, message },
-                            ...loadCachedWishes()
-                        ];
-                        saveCachedWishes(updatedCache);
+                        pendingWishes.unshift({
+                            name,
+                            attendance,
+                            message,
+                            createdAt: Date.now()
+                        });
                         renderAllWishes(null, { preserveScroll: false });
                     }
 
@@ -1702,7 +1731,7 @@
                     showToast('Thank you! Your RSVP has been recorded.');
 
                     await postRsvpToSheet(record);
-                    fetchSheetWishes(true);
+                    setTimeout(() => fetchSheetWishes(true), 1200);
 
                     if (submitBtn) {
                         submitBtn.disabled = false;
